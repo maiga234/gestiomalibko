@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c35"><title>GESTIOMALI</title>
+<style>
+:root{--g:#123c35;--g2:#19765d;--bg:#f3f6f5;--t:#182522;--m:#718078;--r:#c83e3e;--b:#e3eae6}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--g);color:white;padding:20px 16px}header h1{margin:0;font-size:23px}header p{margin:6px 0 0;font-size:12px;color:#d5e6df}
+main{max-width:850px;margin:auto;padding:16px 14px 105px}.page{display:none}.page.active{display:block}
+h2{font-size:21px;margin:8px 0 16px}h3{font-size:16px;margin:0 0 12px}.muted{color:var(--m);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;padding:16px;border-radius:13px;margin-bottom:14px;border:1px solid var(--b)}
+.stat-label{color:var(--m);font-size:12px}.stat-value{font-size:20px;font-weight:bold;margin-top:9px;overflow-wrap:anywhere}.green{color:var(--g2)}.red{color:var(--r)}
+form{display:grid;gap:11px}label{font-size:13px;font-weight:bold;display:block}input,select{width:100%;padding:12px;border:1px solid #dce5df;border-radius:8px;background:white;font-size:15px;margin-top:6px;color:var(--t)}
+button{border:0;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--g2);color:white}.secondary{background:#e9f2ee;color:var(--g)}.danger{background:#fdeaea;color:#b62e2e}.full{width:100%}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px;padding:9px}.item{padding:13px 0;border-bottom:1px solid var(--b)}.item:last-child{border:0}
+.item-title{font-weight:bold;font-size:14px}.item-detail{font-size:12px;color:var(--m);margin-top:5px;line-height:1.6}.empty{text-align:center;padding:20px;color:var(--m);font-size:13px}
+.alert{background:#fff5e5;border:1px solid #f5dfb9;padding:12px;border-radius:9px;margin-bottom:9px;font-size:13px}.total-preview{background:#edf6f1;padding:14px;border-radius:9px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:white;border-top:1px solid var(--b);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:var(--m);padding:7px 2px;font-size:10px;flex:1;min-width:0}nav button.active{color:var(--g2)}nav span{display:block;font-size:18px;margin-bottom:3px}[hidden]{display:none!important}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:12px}}
+</style></head><body>
+<header><h1 id="headerName">GESTIOMALI</h1><p>Votre commerce, mieux organisé.</p></header><main>
+<section id="home" class="page active"><h2>Tableau de bord</h2><p class="muted">Voici la situation de votre commerce.</p>
+<div class="grid">
+<div class="card"><div class="stat-label">Chiffre d'affaires</div><div class="stat-value green" id="statRevenue">0 XOF</div></div>
+<div class="card"><div class="stat-label">Nombre de ventes</div><div class="stat-value" id="statSales">0</div></div>
+<div class="card"><div class="stat-label">Produits enregistrés</div><div class="stat-value" id="statProducts">0</div></div>
+<div class="card"><div class="stat-label">Stocks faibles</div><div class="stat-value red" id="statLow">0</div></div></div>
+<div class="grid"><div class="card"><div class="stat-label">Valeur du stock</div><div class="stat-value" id="statStock">0 XOF</div></div>
+<div class="card"><div class="stat-label">Dépenses enregistrées</div><div class="stat-value red" id="statExpenses">0 XOF</div></div></div>
+<div class="card"><h3>Résultat estimé</h3><div class="stat-value green" id="statProfit">0 XOF</div><p class="muted">Ventes − coût des marchandises vendues − dépenses.</p></div>
+<div class="card"><h3>Alertes de stock</h3><div id="alerts"></div></div><div class="card"><h3>Dernières ventes</h3><div id="recent"></div></div></section>
+<section id="sales" class="page"><h2>Gestion des ventes</h2><div class="card"><h3>Enregistrer une vente</h3>
+<form id="saleForm"><label>Produit<select id="saleProduct" required><option value="">Choisir un produit</option></select></label>
+<label>Quantité<input id="saleQty" type="number" min="1" step="1" value="1" required></label>
+<label>Mode de paiement<select id="salePayment"><option>Espèces</option><option>Orange Money</option><option>Autre Mobile Money</option><option>Virement</option><option>Crédit</option></select></label>
+<div class="total-preview">Total : <span id="saleTotal">0 XOF</span></div><button class="primary full" type="submit">Enregistrer la vente</button></form><p id="saleMsg" class="muted"></p></div>
+<div class="card"><h3>Historique des ventes</h3><div id="salesList"></div></div></section>
+<section id="stock" class="page"><h2>Gestion des stocks</h2><div class="card"><h3 id="productTitle">Ajouter un produit</h3>
+<form id="productForm"><label>Nom du produit<input id="pName" required placeholder="Ex : Riz 50 kg"></label><label>Catégorie<input id="pCategory" placeholder="Ex : Alimentaire"></label>
+<label>Prix d'achat<input id="pBuy" type="number" min="0" step="1" required></label><label>Prix de vente<input id="pSell" type="number" min="0" step="1" required></label>
+<label>Quantité disponible<input id="pQty" type="number" min="0" step="1" required></label><label>Seuil d'alerte<input id="pThreshold" type="number" min="0" step="1" value="5" required></label>
+<button class="primary full" id="pSubmit" type="submit">Ajouter le produit</button><button class="secondary full" id="pCancel" type="button" hidden>Annuler la modification</button></form><p id="pMsg" class="muted"></p></div>
+<div class="card"><h3>Inventaire des produits</h3><input id="pSearch" placeholder="Rechercher un produit..."><div id="productList"></div></div></section>
+<section id="expenses" class="page"><h2>Gestion des dépenses</h2><div class="card"><h3 id="expenseTitle">Enregistrer une dépense</h3>
+<form id="expenseForm"><label>Libellé<input id="eName" required placeholder="Ex : Facture d'électricité"></label><label>Catégorie<select id="eCategory"><option>Achat de marchandises</option><option>Loyer</option><option>Électricité et eau</option><option>Transport</option><option>Salaires</option><option>Entretien</option><option>Communication</option><option>Autres</option></select></label>
+<label>Montant<input id="eAmount" type="number" min="1" step="1" required></label><label>Date<input id="eDate" type="date" required></label>
+<button class="primary full" id="eSubmit" type="submit">Enregistrer la dépense</button><button class="secondary full" id="eCancel" type="button" hidden>Annuler la modification</button></form><p id="eMsg" class="muted"></p></div>
+<div class="card"><h3>Total des dépenses</h3><div class="stat-value red" id="eTotal">0 XOF</div></div><div class="card"><h3>Historique des dépenses</h3><input id="eSearch" placeholder="Rechercher une dépense..."><div id="expenseList"></div></div></section>
+<section id="reports" class="page"><h2>Rapports mensuels</h2><p class="muted">Choisissez un mois pour consulter les résultats de votre commerce.</p>
+<div class="card"><label>Mois à consulter<input id="reportMonth" type="month"></label></div>
+<div class="grid"><div class="card"><div class="stat-label">Chiffre d'affaires</div><div class="stat-value green" id="rRevenue">0 XOF</div></div>
+<div class="card"><div class="stat-label">Bénéfice estimé</div><div class="stat-value" id="rProfit">0 XOF</div></div>
+<div class="card"><div class="stat-label">Dépenses</div><div class="stat-value red" id="rExpenses">0 XOF</div></div>
+<div class="card"><div class="stat-label">Nombre de ventes</div><div class="stat-value" id="rSales">0</div></div></div>
+<div class="card"><h3>Résumé du mois</h3><div class="item"><div class="item-detail">Coût des marchandises vendues</div><strong id="rCost">0 XOF</strong></div><div class="item"><div class="item-detail">Quantité totale vendue</div><strong id="rQuantity">0</strong></div></div>
+<div class="card"><h3>Produits les plus vendus</h3><div id="rTopProducts"></div></div>
+<div class="card"><p class="muted">Le bénéfice estimé correspond au chiffre d'affaires moins le coût d'achat des produits vendus et les dépenses enregistrées pendant le mois sélectionné.</p></div></section>
+<section id="settings" class="page"><h2>Paramètres</h2><div class="card"><h3>Informations du commerce</h3><form id="settingsForm">
+<label>Nom du commerce<input id="shopName" placeholder="Nom de votre commerce"></label><label>Devise<select id="currency"><option value="XOF">FCFA (BCEAO)</option><option value="XAF">FCFA (BEAC)</option><option value="EUR">Euro</option><option value="USD">Dollar US</option><option value="GBP">Livre sterling</option><option value="GNF">Franc guinéen</option><option value="NGN">Naira</option></select></label><button class="primary full" type="submit">Enregistrer les paramètres</button></form><p id="settingsMsg" class="muted"></p></div>
+<div class="card"><h3>Réinitialiser les données</h3><p class="muted">Attention : ces opérations sont définitives. Choisissez ce que vous voulez effacer.</p><button class="secondary full" id="resetActivity" type="button">Effacer les ventes et les dépenses</button><div style="height:9px"></div><button class="danger full" id="resetAll" type="button">Tout remettre à zéro</button><p id="resetMsg" class="muted"></p></div>
+<div class="card"><h3>À propos</h3><p><strong>GESTIOMALI</strong></p><p class="muted">Votre commerce, mieux organisé. Version 1.4 — Rapports mensuels.</p><p class="muted">Données enregistrées sur cet appareil et dans ce navigateur.</p></div></section>
+</main><nav><button type="button" class="active" data-page="home"><span>🏠</span>Accueil</button><button type="button" data-page="sales"><span>🛒</span>Ventes</button><button type="button" data-page="stock"><span>📦</span>Stocks</button><button type="button" data-page="expenses"><span>💸</span>Dépenses</button><button type="button" data-page="reports"><span>📊</span>Rapports</button><button type="button" data-page="settings"><span>⚙️</span>Réglages</button></nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function read(key,def){try{const x=localStorage.getItem(key);return x===null?def:JSON.parse(x)}catch(e){return def}}
+let products=read("gm_products",[]),sales=read("gm_sales",[]),expenses=read("gm_expenses",[]),settings=read("gm_settings",{shopName:"Mon commerce",currency:"XOF"});
+if(!Array.isArray(products))products=[];if(!Array.isArray(sales))sales=[];if(!Array.isArray(expenses))expenses=[];if(!settings||typeof settings!=="object")settings={shopName:"Mon commerce",currency:"XOF"};
+let editP=null,editE=null;
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(v)||0)+" "+(settings.currency||"XOF");
+function save(){try{localStorage.setItem("gm_products",JSON.stringify(products));localStorage.setItem("gm_sales",JSON.stringify(sales));localStorage.setItem("gm_expenses",JSON.stringify(expenses));localStorage.setItem("gm_settings",JSON.stringify(settings));return true}catch(e){alert("Sauvegarde impossible dans ce navigateur.");return false}}
+function page(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("nav [data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));if(name==="home")dashboard();if(name==="stock")drawProducts();if(name==="sales")drawSales();if(name==="expenses")drawExpenses();if(name==="reports")drawReport()}
+document.querySelectorAll("nav [data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
+function dashboard(){
+ const rev=sales.reduce((a,x)=>a+Number(x.total||0),0),ex=expenses.reduce((a,x)=>a+Number(x.amount||0),0);
+ const low=products.filter(x=>Number(x.quantity||0)<=Number(x.threshold||0));
+ const stock=products.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.buyPrice||0),0);
+ const cost=sales.reduce((a,x)=>a+Number(x.buyPrice||0)*Number(x.quantity||0),0),profit=rev-cost-ex;
+ $("statRevenue").textContent=money(rev);$("statSales").textContent=sales.length;$("statProducts").textContent=products.length;$("statLow").textContent=low.length;$("statStock").textContent=money(stock);$("statExpenses").textContent=money(ex);$("statProfit").textContent=money(profit);$("statProfit").className="stat-value "+(profit<0?"red":"green");
+ $("alerts").innerHTML=low.length?low.map(x=>`<div class="alert">⚠️ <b>${esc(x.name)}</b><br>Stock : ${Number(x.quantity||0)} | Seuil : ${Number(x.threshold||0)}</div>`).join(""):'<div class="empty">Aucune alerte de stock.</div>';
+ const last=[...sales].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);$("recent").innerHTML=last.length?last.map(x=>`<div class="item"><b>${esc(x.product)}</b><div class="item-detail">${Number(x.quantity)} unité(s) · ${esc(x.payment)}</div><strong>${money(x.total)}</strong></div>`).join(""):'<div class="empty">Aucune vente enregistrée.</div>';
+}
+function drawProducts(){
+ const q=$("pSearch").value.toLowerCase().trim(),arr=products.filter(x=>String(x.name||"").toLowerCase().includes(q)||String(x.category||"").toLowerCase().includes(q));
+ $("productList").innerHTML=arr.length?arr.map(x=>`<div class="item"><b>${esc(x.name)}</b><div class="item-detail">Catégorie : ${esc(x.category||"Non précisée")}<br>Achat : ${money(x.buyPrice)}<br>Vente : ${money(x.sellPrice)}<br>Quantité : ${Number(x.quantity||0)}</div><div class="actions"><button type="button" class="secondary" data-action="edit-p" data-id="${esc(x.id)}">Modifier</button><button type="button" class="danger" data-action="del-p" data-id="${esc(x.id)}">Supprimer</button></div></div>`).join(""):'<div class="empty">Aucun produit trouvé.</div>';
+ const s=$("saleProduct"),old=s.value;s.innerHTML='<option value="">Choisir un produit</option>'+products.filter(x=>Number(x.quantity)>0).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} — ${money(x.sellPrice)} (Stock : ${Number(x.quantity)})</option>`).join("");if(products.some(x=>String(x.id)===old&&Number(x.quantity)>0))s.value=old;totalSale();
+}
+$("pSearch").addEventListener("input",drawProducts);
+$("productList").addEventListener("click",ev=>{const b=ev.target.closest("button[data-action]");if(!b)return;const x=products.find(p=>String(p.id)===b.dataset.id);if(!x)return;if(b.dataset.action==="edit-p"){editP=x.id;$("pName").value=x.name||"";$("pCategory").value=x.category||"";$("pBuy").value=x.buyPrice??0;$("pSell").value=x.sellPrice??0;$("pQty").value=x.quantity??0;$("pThreshold").value=x.threshold??5;$("productTitle").textContent="Modifier le produit";$("pSubmit").textContent="Enregistrer les modifications";$("pCancel").hidden=false;$("productForm").scrollIntoView({behavior:"smooth"})}else if(b.dataset.action==="del-p"){if(sales.some(s=>String(s.productId)===String(x.id))){alert("Produit déjà vendu : suppression impossible.");return}if(!confirm("Supprimer "+x.name+" ?"))return;const old=products;products=products.filter(p=>String(p.id)!==String(x.id));if(!save()){products=old;return}all() }});
+function resetP(){editP=null;$("productForm").reset();$("pThreshold").value=5;$("productTitle").textContent="Ajouter un produit";$("pSubmit").textContent="Ajouter le produit";$("pCancel").hidden=true}
+$("pCancel").addEventListener("click",resetP);
+$("productForm").addEventListener("submit",ev=>{ev.preventDefault();const x={name:$("pName").value.trim(),category:$("pCategory").value.trim(),buyPrice:Number($("pBuy").value),sellPrice:Number($("pSell").value),quantity:Number($("pQty").value),threshold:Number($("pThreshold").value)};if(!x.name||![x.buyPrice,x.sellPrice,x.quantity,x.threshold].every(Number.isFinite)||Object.values(x).some(v=>typeof v==="number"&&v<0)){$("pMsg").textContent="Vérifiez les informations.";return}const old=JSON.stringify(products);if(editP!==null){const p=products.find(z=>String(z.id)===String(editP));if(!p)return;Object.assign(p,x)}else products.push({id:id(),...x});if(!save()){products=JSON.parse(old);return}resetP();all();$("pMsg").textContent="Produit enregistré avec succès."});
+function totalSale(){const p=products.find(x=>String(x.id)===$("saleProduct").value);$("saleTotal").textContent=money(p?Number(p.sellPrice)*Number($("saleQty").value||0):0)}
+$("saleProduct").addEventListener("change",totalSale);$("saleQty").addEventListener("input",totalSale);
+$("saleForm").addEventListener("submit",ev=>{ev.preventDefault();const p=products.find(x=>String(x.id)===$("saleProduct").value),n=Number($("saleQty").value);if(!p){alert("Choisissez un produit.");return}if(!Number.isSafeInteger(n)||n<1){alert("Quantité invalide.");return}if(n>Number(p.quantity)){alert("Stock insuffisant : "+p.quantity);return}const op=JSON.stringify(products),os=JSON.stringify(sales);sales.push({id:id(),productId:p.id,product:p.name,quantity:n,price:Number(p.sellPrice),buyPrice:Number(p.buyPrice||0),total:Number(p.sellPrice)*n,payment:$("salePayment").value,date:new Date().toISOString()});p.quantity=Number(p.quantity)-n;if(!save()){products=JSON.parse(op);sales=JSON.parse(os);return}$("saleForm").reset();$("saleQty").value=1;$("saleMsg").textContent="Vente enregistrée.";all()});
+function drawSales(){const a=[...sales].sort((x,y)=>new Date(y.date)-new Date(x.date));$("salesList").innerHTML=a.length?a.map(x=>`<div class="item"><b>${esc(x.product)}</b><div class="item-detail">Quantité : ${Number(x.quantity)}<br>Paiement : ${esc(x.payment)}<br>Date : ${new Date(x.date).toLocaleString("fr-FR")}</div><strong>${money(x.total)}</strong></div>`).join(""):'<div class="empty">Aucune vente enregistrée.</div>'}
+function monthKey(value){if(!value)return "";if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value.slice(0,7);const d=new Date(value);return Number.isNaN(d.getTime())?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function drawReport(){
+ const month=$("reportMonth").value||new Date().toISOString().slice(0,7);
+ const ms=sales.filter(x=>monthKey(x.date)===month),me=expenses.filter(x=>monthKey(x.date)===month);
+ const revenue=ms.reduce((a,x)=>a+Number(x.total||0),0),cost=ms.reduce((a,x)=>a+Number(x.buyPrice||0)*Number(x.quantity||0),0),expenseTotal=me.reduce((a,x)=>a+Number(x.amount||0),0),profit=revenue-cost-expenseTotal,qty=ms.reduce((a,x)=>a+Number(x.quantity||0),0);
+ $("rRevenue").textContent=money(revenue);$("rCost").textContent=money(cost);$("rExpenses").textContent=money(expenseTotal);$("rProfit").textContent=money(profit);$("rProfit").className="stat-value "+(profit<0?"red":"green");$("rSales").textContent=ms.length;$("rQuantity").textContent=qty+" unité(s)";
+ const byProduct={};ms.forEach(x=>{const k=String(x.product||"Produit");if(!byProduct[k])byProduct[k]={quantity:0,revenue:0};byProduct[k].quantity+=Number(x.quantity||0);byProduct[k].revenue+=Number(x.total||0)});
+ const top=Object.entries(byProduct).sort((a,b)=>b[1].quantity-a[1].quantity);
+ $("rTopProducts").innerHTML=top.length?top.map(([name,v],i)=>`<div class="item"><b>${i+1}. ${esc(name)}</b><div class="item-detail">Quantité vendue : ${v.quantity}</div><strong>${money(v.revenue)}</strong></div>`).join(""):'<div class="empty">Aucune vente pour ce mois.</div>';
+}
+$("reportMonth").value=new Date().toISOString().slice(0,7);$("reportMonth").addEventListener("change",drawReport);
+function drawExpenses(){const q=$("eSearch").value.toLowerCase().trim(),sum=expenses.reduce((a,x)=>a+Number(x.amount||0),0);$("eTotal").textContent=money(sum);const a=expenses.filter(x=>String(x.name||"").toLowerCase().includes(q)||String(x.category||"").toLowerCase().includes(q)).sort((x,y)=>String(y.date).localeCompare(String(x.date)));$("expenseList").innerHTML=a.length?a.map(x=>`<div class="item"><b>${esc(x.name)}</b><div class="item-detail">Catégorie : ${esc(x.category)}<br>Date : ${esc(x.date)}</div><strong class="red">${money(x.amount)}</strong><div class="actions"><button type="button" class="secondary" data-action="edit-e" data-id="${esc(x.id)}">Modifier</button><button type="button" class="danger" data-action="del-e" data-id="${esc(x.id)}">Supprimer</button></div></div>`).join(""):'<div class="empty">Aucune dépense enregistrée.</div>'}
+$("eSearch").addEventListener("input",drawExpenses);
+$("expenseList").addEventListener("click",ev=>{const b=ev.target.closest("button[data-action]");if(!b)return;const x=expenses.find(z=>String(z.id)===b.dataset.id);if(!x)return;if(b.dataset.action==="edit-e"){editE=x.id;$("eName").value=x.name||"";$("eCategory").value=x.category||"Autres";$("eAmount").value=x.amount??0;$("eDate").value=x.date||"";$("expenseTitle").textContent="Modifier la dépense";$("eSubmit").textContent="Enregistrer les modifications";$("eCancel").hidden=false;$("expenseForm").scrollIntoView({behavior:"smooth"})}else if(b.dataset.action==="del-e"){if(!confirm("Supprimer cette dépense ?"))return;const old=expenses;expenses=expenses.filter(z=>String(z.id)!==String(x.id));if(!save()){expenses=old;return}all()}});
+function resetE(){editE=null;$("expenseForm").reset();$("eDate").value=new Date().toISOString().slice(0,10);$("expenseTitle").textContent="Enregistrer une dépense";$("eSubmit").textContent="Enregistrer la dépense";$("eCancel").hidden=true}
+$("eCancel").addEventListener("click",resetE);
+$("expenseForm").addEventListener("submit",ev=>{ev.preventDefault();const x={name:$("eName").value.trim(),category:$("eCategory").value,amount:Number($("eAmount").value),date:$("eDate").value};if(!x.name||!Number.isFinite(x.amount)||x.amount<=0||!x.date){$("eMsg").textContent="Vérifiez les informations.";return}const old=JSON.stringify(expenses);if(editE!==null){const e=expenses.find(z=>String(z.id)===String(editE));if(!e)return;Object.assign(e,x)}else expenses.push({id:id(),...x});if(!save()){expenses=JSON.parse(old);return}resetE();all();$("eMsg").textContent="Dépense enregistrée."});
+
+function resetActivityData(){
+ if(!confirm("Effacer toutes les ventes et toutes les dépenses ? Les produits et les quantités actuelles en stock seront conservés."))return;
+ const oldSales=sales,oldExpenses=expenses;
+ sales=[];expenses=[];
+ if(!save()){sales=oldSales;expenses=oldExpenses;return;}
+ all();
+ $("resetMsg").textContent="Ventes et dépenses effacées. Les produits et les stocks sont conservés.";
+}
+function resetEverything(){
+ if(!confirm("ATTENTION : cette opération supprimera tous les produits, ventes, dépenses et paramètres."))return;
+ if(!confirm("Confirmez-vous définitivement la remise à zéro complète de GESTIOMALI ?"))return;
+ const old={products,sales,expenses,settings};
+ products=[];sales=[];expenses=[];settings={shopName:"Mon commerce",currency:"XOF"};
+ if(!save()){products=old.products;sales=old.sales;expenses=old.expenses;settings=old.settings;return;}
+ $("shopName").value=settings.shopName;
+ $("currency").value=settings.currency;
+ $("headerName").textContent="GESTIOMALI";
+ resetP();resetE();all();
+ $("resetMsg").textContent="GESTIOMALI a été entièrement remis à zéro.";
+}
+$("resetActivity").addEventListener("click",resetActivityData);
+$("resetAll").addEventListener("click",resetEverything);
+
+$("settingsForm").addEventListener("submit",ev=>{ev.preventDefault();const old={...settings};settings={shopName:$("shopName").value.trim()||"Mon commerce",currency:$("currency").value};if(!save()){settings=old;return}$("headerName").textContent=settings.shopName==="Mon commerce"?"GESTIOMALI":settings.shopName;all();$("settingsMsg").textContent="Paramètres enregistrés."});
+function all(){dashboard();drawProducts();drawSales();drawExpenses();drawReport()}
+$("shopName").value=settings.shopName||"Mon commerce";$("currency").value=settings.currency||"XOF";$("headerName").textContent=settings.shopName&&settings.shopName!=="Mon commerce"?settings.shopName:"GESTIOMALI";resetE();all();page("home");
+</script></body></html>
